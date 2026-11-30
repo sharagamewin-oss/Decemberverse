@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DECEMBERVERSE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Nunito:wght@400;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="fog"></div>
+
+<header id="top">
+  <div class="logo">🏮 Decemberverse</div>
+  <button id="menuBtn" aria-label="menu">☰</button>
+  <nav id="nav" class="hidden">
+    <button data-v="boat">My Boat</button>
+    <button data-v="lanterns">Wish Lanterns</button>
+    <button data-v="letters">Bottle Letters</button>
+    <button data-v="shore">Birthday Shore</button>
+    <button data-v="twin">Find My Twin</button>
+    <button data-v="map">Star Map</button>
+    <button data-v="cards">Wish Cards</button>
+    <button data-v="profile">My Profile</button>
+  </nav>
+  <button id="sound" title="Sound">🔇</button>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="view show" id="v-home">
+    <div class="center">
+      <h1>DECEMBERVERSE</h1>
+      <p class="sub">A JOURNEY WRITTEN IN STARS</p>
+      <p class="quote">“Somewhere across this endless sea, another soul celebrates the same day as you.”</p>
+      <button class="gold" id="begin">BEGIN YOUR JOURNEY</button>
+      <p class="tag">One month. Countless stories. Somewhere, someone shares your birthday.</p>
+    </div>
+  </section>
+
+  <!-- AUTH -->
+  <section class="view" id="v-auth">
+    <div class="panel book">
+      <h2>Write your name in the book</h2>
+      <div class="tabs"><button id="tLogin" class="on">Sign in</button><button id="tJoin">Join</button></div>
+      <input id="email" type="email" placeholder="Email (never shown publicly)">
+      <input id="pass" type="password" placeholder="Password (min 6 characters)">
+      <div id="joinFields" class="hidden">
+        <input id="name" maxlength="24" placeholder="Display name / pseudonym">
+        <div class="row">
+          <select id="bm"></select><select id="bd"></select>
+        </div>
+        <textarea id="intro" maxlength="140" placeholder="Short introduction"></textarea>
+        <label>Lantern colour <input id="color" type="color" value="#f5c66a"></label>
+        <textarea id="firstWish" maxlength="140" placeholder="Optional personal wish"></textarea>
+        <label class="chk"><input id="vis" type="checkbox" checked> Let my birthday twins see my name &amp; intro</label>
+        <label class="chk"><input id="age" type="checkbox"> I confirm I am 13 or older</label>
+      </div>
+      <button class="gold" id="authGo">Continue</button>
+      <p id="authMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- BOAT -->
+  <section class="view" id="v-boat">
+    <div class="side">
+      <h2 id="boatName">My Boat</h2>
+      <div id="count" class="big"></div>
+      <p id="countTxt"></p>
+      <input id="boatInput" maxlength="24" placeholder="Rename your boat">
+      <label>Lantern colour <input id="boatColor" type="color"></label>
+      <button class="gold" id="saveBoat">Save boat</button>
+    </div>
+  </section>
+
+  <!-- LANTERNS -->
+  <section class="view" id="v-lanterns">
+    <div id="sky"></div>
+    <div class="hud"><b>🏮 Lantern Isles</b><span id="lit" class="pill">Lanterns lit: 0</span></div>
+    <div id="wishPop" class="pop hidden"></div>
+    <div class="dock">
+      <p class="hint">Tap a lantern to read its wish.</p>
+      <button class="gold" id="openWish">✨ Light my wish</button>
+    </div>
+    <div id="wishForm" class="panel hidden">
+      <h2>Light a wish</h2>
+      <textarea id="wText" maxlength="140" placeholder="I wish..."></textarea>
+      <label>Colour <input id="wColor" type="color" value="#f5c66a"></label>
+      <label class="chk"><input id="wPub" type="checkbox"> Make public (shown after approval)</label>
+      <button class="gold" id="wGo">LIGHT MY WISH</button>
+      <button id="wClose">Close</button>
+      <h3>My wishes</h3><div id="myWishes"></div>
+    </div>
+  </section>
+
+  <!-- LETTERS -->
+  <section class="view" id="v-letters">
+    <div class="panel book">
+      <h2>Letters across the sea</h2>
+      <select id="lKind">
+        <option value="twin">A. Letter to a Birthday Twin</option>
+        <option value="unknown">B. Letter to the Unknown</option>
+        <option value="future">C. Letter to My Future Self</option>
+      </select>
+      <select id="lPaper"><option>#f3e6c4</option><option>#efd9e4</option><option>#dfe8f5</option></select>
+      <textarea id="lText" maxlength="600" placeholder="Dear..." class="hand"></textarea>
+      <button class="gold" id="lGo">Seal in a bottle &amp; send</button>
+      <p class="msg" id="lMsg"></p>
+      <h3>Bottles drifting by 🍾</h3>
+      <div id="bottles" class="bottles"></div>
+      <h3>My letters</h3><div id="myLetters"></div>
+    </div>
+  </section>
+
+  <!-- SHORE -->
+  <section class="view" id="v-shore"><div class="center" id="shoreBox"></div></section>
+
+  <!-- TWIN -->
+  <section class="view" id="v-twin">
+    <div class="panel wide"><h2 id="twinTitle">Find my twin</h2><div id="twinList" class="grid"></div></div>
+  </section>
+
+  <!-- MAP -->
+  <section class="view" id="v-map">
+    <canvas id="galaxy"></canvas>
+    <div class="hud"><b>🌌 December Galaxy</b><span id="mapInfo" class="pill"></span></div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="view" id="v-cards">
+    <div class="panel wide">
+      <h2>Birthday wish cards</h2>
+      <select id="cTheme">
+        <option>Midnight Ocean</option><option>Golden Stars</option><option>Moonlight Wishes</option>
+        <option>December Snow</option><option>Shooting Stars</option><option>Magical Lanterns</option>
+      </select>
+      <input id="cTo" placeholder="Recipient's display name">
+      <textarea id="cMsg" maxlength="160" placeholder="Your message"></textarea>
+      <button class="gold" id="cMake">Preview</button>
+      <canvas id="cardCv" width="800" height="500"></canvas>
+      <button id="cDl">Download image</button><button id="cShare">Share</button>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="view" id="v-profile">
+    <div class="panel book">
+      <h2>My profile</h2>
+      <div id="pInfo"></div>
+      <input id="pName" maxlength="24" placeholder="Display name">
+      <textarea id="pIntro" maxlength="140" placeholder="Introduction"></textarea>
+      <label class="chk"><input id="pVis" type="checkbox"> Visible to my birthday twins</label>
+      <button class="gold" id="pSave">Save changes</button>
+      <button id="pDelContent">Delete all my wishes, letters &amp; cards</button>
+      <button id="pLogout">Log out</button>
+      <button id="pDelete" class="danger">Delete my account</button>
+      <h3>Saved cards</h3><div id="myCards"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
