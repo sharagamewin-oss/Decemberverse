@@ -5,12 +5,12 @@ import {getFirestore,doc,setDoc,getDoc,getDocs,addDoc,deleteDoc,updateDoc,collec
 
 /* ====== 1. PASTE YOUR FIREBASE CONFIG HERE ====== */
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "000000000",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyC9Fyd1ErKEUmqpSmG9fBSq_LeaZ6rBymU",
+  authDomain: "decemberverse-3cf57.firebaseapp.com",
+  projectId: "decemberverse-3cf57",
+  storageBucket: "decemberverse-3cf57.firebasestorage.app",
+  messagingSenderId: "989978061059",
+  appId: "1:989978061059:web:789082f1f58a533a116136"
 };
 /* ================================================ */
 
