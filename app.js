@@ -27,7 +27,7 @@ const blocked = () => JSON.parse(localStorage.getItem("dv_block")||"[]");
 
 /* ---------- THREE.JS WORLD ---------- */
 const cv = $("bg");
-let renderer, scene, camera, boat, ocean, lanternLight, lanternMesh, camTarget = {z:9,y:3.2}, mx=0, my=0, webgl=true;
+let yaw=0, pitch=.2, tYaw=0, tPitch=.2, dist=14, dragging=false, lx=0, ly=0;
 const mobile = innerWidth < 800, reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const wave = (x,z,t) => Math.sin(x*.3+t)*.25 + Math.sin(z*.4+t*1.3)*.2;
 try {
@@ -62,7 +62,19 @@ try {
   lanternLight = new THREE.PointLight(0xF5C66A,18,16); lanternLight.position.copy(lanternMesh.position); boat.add(lanternLight);
   boat.scale.setScalar(1.3); scene.add(boat);
   const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}; resize(); addEventListener("resize",resize);
-  addEventListener("pointermove",e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5);});
+  cv.style.touchAction="none";
+cv.addEventListener("pointerdown",e=>{dragging=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  tYaw-=(e.clientX-lx)*.006;
+  tPitch+=(e.clientY-ly)*.004;
+  tPitch=Math.max(.03,Math.min(1.3,tPitch));
+  lx=e.clientX;ly=e.clientY;
+});
+const stopDrag=()=>{dragging=false;};
+cv.addEventListener("pointerup",stopDrag);
+cv.addEventListener("pointercancel",stopDrag);
+cv.addEventListener("wheel",e=>{camTarget.z=Math.max(4,Math.min(18,camTarget.z+e.deltaY*.01));},{passive:true});
   const clock = new THREE.Clock();
   (function loop(){
     requestAnimationFrame(loop);
@@ -72,8 +84,14 @@ try {
     boat.position.y = wave(0,0,t)+.3; boat.rotation.z = Math.sin(t*1.1)*.05; boat.rotation.x = Math.cos(t*.9)*.04;
     lanternLight.intensity = 16+Math.sin(t*5)*2;
     stars.rotation.y = t*.003;
-    camera.position.z += (camTarget.z-camera.position.z)*.03; camera.position.y += (camTarget.y-camera.position.y)*.03;
-    camera.position.x += (mx*4-camera.position.x)*.04; camera.lookAt(0,1.2+(-my)*.8,0);
+    dist += (camTarget.z-dist)*.03;
+yaw += (tYaw-yaw)*.12; pitch += (tPitch-pitch)*.12;
+camera.position.set(
+  Math.sin(yaw)*Math.cos(pitch)*dist,
+  1.2+Math.sin(pitch)*dist,
+  Math.cos(yaw)*Math.cos(pitch)*dist
+);
+camera.lookAt(0,1.2,0);
     renderer.render(scene,camera);
   })();
 } catch(e){ webgl=false; document.body.style.background="linear-gradient(#07152D,#263D66)"; }
