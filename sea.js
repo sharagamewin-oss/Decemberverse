@@ -75,7 +75,7 @@ function start(){
 
   // runs every frame, called from app.js
   DV.hook = t => {
-    const tx=mine?mine.x:0, tz=mine?mine.z:0;
+    const d=DV.dest, tx=d?d.x:(mine?mine.x:0), tz=d?d.z:(mine?mine.z:0);
     cx+=(tx-cx)*.03; cz+=(tz-cz)*.03;
     boat.position.set(cx,wave(cx,cz,t)+.3,cz);
     camera.position.x+=cx; camera.position.z+=cz; camera.lookAt(cx,1.2,cz);
