@@ -93,9 +93,11 @@ camera.position.set(
   Math.cos(yaw)*Math.cos(pitch)*dist
 );
 camera.lookAt(0,1.2,0);
+    if(window.DV && window.DV.hook) window.DV.hook(t);
     renderer.render(scene,camera);
   })();
 } catch(e){ webgl=false; document.body.style.background="linear-gradient(#07152D,#263D66)"; }
+window.DV = {THREE, scene, camera, boat, webgl, hook:null};
 const setLanternColor = c => { if(!webgl)return; lanternMesh.material.color.set(c); lanternLight.color.set(c); };
 
 /* ---------- NAVIGATION ---------- */
@@ -140,7 +142,8 @@ $("authGo").onclick=async()=>{
         name:$("name").value.trim(),month:+bm.value,day:+bd.value,bkey:bkey(bm.value,bd.value),intro:$("intro").value.trim(),
         color:$("color").value,boatName:"The Wandering Star",visible:$("vis").checked,created:serverTimestamp()});
       if($("firstWish").value.trim()) await addDoc(collection(db,"wishes"),{uid:cr.user.uid,name:$("name").value.trim(),text:$("firstWish").value.trim(),color:$("color").value,public:false,approved:false,created:serverTimestamp()});
-      toast("Welcome aboard, traveller.");
+      toast("Welcome aboard, traveller."); 
+      setTimeout(()=>location.reload(),1200);
     }
   }catch(e){ $("authMsg").textContent=e.message.replace("Firebase: ",""); }
 };
