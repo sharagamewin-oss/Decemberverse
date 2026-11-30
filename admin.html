@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decemberverse Admin</title>
+<style>
+body{font-family:sans-serif;background:#07152D;color:#DCE7F5;max-width:700px;margin:0 auto;padding:16px}
+h1,h2{color:#F5C66A}
+input,button{font:inherit;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #263D66;background:#0B1E3A;color:#DCE7F5}
+input{width:100%}
+button{cursor:pointer;border-color:#F5C66A}
+.item{background:#0B1E3A;border:1px solid #263D66;border-radius:10px;padding:12px;margin:10px 0}
+.ok{background:#2d6a3e}.no{background:#7a2e2e}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>🏮 Admin</h1>
+<div id="login">
+  <input id="e" type="email" placeholder="Admin email">
+  <input id="p" type="password" placeholder="Password">
+  <button id="go">Sign in</button>
+</div>
+<div id="panel" class="hidden">
+  <button id="out">Log out</button>
+  <h2>Pending wishes</h2><div id="w"></div>
+  <h2>Pending letters</h2><div id="l"></div>
+  <h2>Reports</h2><div id="r"></div>
+</div>
+<p id="msg"></p>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,updateDoc,deleteDoc,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyC9Fyd1ErKEUmqpSmG9fBSq_LeaZ6rBymU",
+  authDomain: "decemberverse-3cf57.firebaseapp.com",
+  projectId: "decemberverse-3cf57",
+  storageBucket: "decemberverse-3cf57.firebasestorage.app",
+  messagingSenderId: "989978061059",
+  appId: "1:989978061059:web:789082f1f58a533a116136"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("go").onclick = async () => {
+  try { await signInWithEmailAndPassword(auth,$("e").value.trim(),$("p").value); }
+  catch(e){ $("msg").textContent = e.message; }
+};
+$("out").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, u => {
+  $("login").classList.toggle("hidden", !!u);
+  $("panel").classList.toggle("hidden", !u);
+  if (u) loadAll();
+});
+
+function render(box, snap, col, canApprove){
+  box.innerHTML = "";
+  if (snap.empty) { box.innerHTML = "<p>Nothing waiting 🎉</p>"; return; }
+  snap.forEach(d => {
+    const x = d.data(), el = document.createElement("div");
+    el.className = "item";
+    const text = x.text ? esc(x.text) : esc(JSON.stringify(x));
+    el.innerHTML = `<p>${text}</p><small>${esc(x.name||x.kind||"")}</small><br>` +
+      (canApprove ? `<button class="ok">Approve</button> ` : "") +
+      `<button class="no">Delete</button>`;
+    const btns = el.querySelectorAll("button");
+    if (canApprove) {
+      btns[0].onclick = async () => { await updateDoc(doc(db,col,d.id),{approved:true}); loadAll(); };
+      btns[1].onclick = async () => { await deleteDoc(doc(db,col,d.id)); loadAll(); };
+    } else {
+      btns[0].onclick = async () => { await deleteDoc(doc(db,col,d.id)); loadAll(); };
+    }
+    box.appendChild(el);
+  });
+}
+
+async function loadAll(){
+  $("msg").textContent = "";
+  try {
+    render($("w"), await getDocs(query(collection(db,"wishes"),where("public","==",true),where("approved","==",false))), "wishes", true);
+    render($("l"), await getDocs(query(collection(db,"letters"),where("approved","==",false))), "letters", true);
+    render($("r"), await getDocs(collection(db,"reports")), "reports", false);
+  } catch(e){ $("msg").textContent = "No permission. Check the admin email in the rules. " + e.message; }
+}
+</script>
+</body>
+</html>
