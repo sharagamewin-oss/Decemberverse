@@ -27,6 +27,7 @@ const blocked = () => JSON.parse(localStorage.getItem("dv_block")||"[]");
 
 /* ---------- THREE.JS WORLD ---------- */
 const cv = $("bg");
+let renderer, scene, camera, boat, ocean, lanternLight, lanternMesh, camTarget = {z:9,y:3.2}, mx=0, my=0, webgl=true;
 let yaw=0, pitch=.2, tYaw=0, tPitch=.2, dist=14, dragging=false, lx=0, ly=0;
 const mobile = innerWidth < 800, reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const wave = (x,z,t) => Math.sin(x*.3+t)*.25 + Math.sin(z*.4+t*1.3)*.2;
