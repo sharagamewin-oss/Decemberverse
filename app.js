@@ -174,15 +174,15 @@ async function loadMyWishes(){
   s.forEach(d=>{const w=d.data(),e=document.createElement("div");
     e.innerHTML=`<p>🏮 ${esc(w.text)} <small>(${w.public?(w.approved?"public":"awaiting approval"):"private"})</small> <button class="mini">edit</button><button class="mini">delete</button></p>`;
     const [ed,del]=e.querySelectorAll("button");
-    ed.onclick=async()=>{const t=prompt("Edit wish",w.text); if(t){await updateDoc(doc(db,"wishes",d.id),{text:t.slice(0,140),approved:false}); loadWishes();}};
+    ed.onclick=async()=>{const t=prompt("Edit wish",w.text); if(t){await updateDoc(doc(db,"wishes",d.id),{text:t.slice(0,140),approved:true}); loadWishes();}};
     del.onclick=async()=>{await deleteDoc(doc(db,"wishes",d.id)); loadWishes();};
     $("myWishes").appendChild(e);});
 }
 $("openWish").onclick=()=>{ if(need()) $("wishForm").classList.remove("hidden"); };
 $("wClose").onclick=()=>$("wishForm").classList.add("hidden");
 $("wGo").onclick=async()=>{ const t=$("wText").value.trim(); if(!t)return toast("Write your wish first");
-  await addDoc(collection(db,"wishes"),{uid:me.uid,name:meDoc.name,text:t,color:$("wColor").value,public:$("wPub").checked,approved:false,created:serverTimestamp()});
-  $("wText").value=""; toast($("wPub").checked?"Lit! It appears after approval ✨":"Your private lantern is lit ✨"); loadWishes(); };
+  await addDoc(collection(db,"wishes"),{uid:me.uid,name:meDoc.name,text:t,color:$("wColor").value,public:$("wPub").checked,approved:true,created:serverTimestamp()});
+$("wText").value=""; toast("Your lantern is lit ✨"); loadWishes(); };
 
 /* ---------- BOTTLE LETTERS ---------- */
 async function loadLetters(){
