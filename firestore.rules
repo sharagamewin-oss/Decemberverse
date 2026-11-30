@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function owner(uid) { return signed() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if signed();
+      allow create, update: if owner(uid);
+      allow delete: if owner(uid);
+    }
+    match /wishes/{id} {
+      allow read: if (resource.data.public == true && resource.data.approved == true) || owner(resource.data.uid);
+      allow create: if owner(request.resource.data.uid) && request.resource.data.approved == false;
+      allow update: if owner(resource.data.uid) && request.resource.data.approved == false;
+      allow delete: if owner(resource.data.uid);
+    }
+    match /letters/{id} {
+      allow read: if signed() && (resource.data.approved == true || owner(resource.data.uid));
+      allow create: if owner(request.resource.data.uid) && request.resource.data.approved == false;
+      allow delete: if owner(resource.data.uid);
+    }
+    match /greetingCards/{id} {
+      allow read, delete: if owner(resource.data.uid);
+      allow create: if owner(request.resource.data.uid);
+    }
+    match /reports/{id} {
+      allow create: if signed();
+    }
+    match /birthdayMatches/{id} { allow read: if false; }
+  }
+}
